@@ -1,6 +1,7 @@
 package co.nstant.in.cbor.decoder;
 
 import static org.hamcrest.core.StringContains.containsString;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
@@ -21,6 +22,7 @@ import co.nstant.in.cbor.CborException;
 import co.nstant.in.cbor.model.DataItem;
 import co.nstant.in.cbor.model.MajorType;
 import co.nstant.in.cbor.model.RationalNumber;
+import co.nstant.in.cbor.model.Special;
 import co.nstant.in.cbor.model.Tag;
 import co.nstant.in.cbor.model.UnsignedInteger;
 
@@ -206,5 +208,21 @@ public class CborDecoderTest {
     @Test(expected = CborException.class)
     public void shouldThrowOnIndefiniteLengthTag() throws CborException {
         CborDecoder.decode(new byte[] { (byte) 0xdf, 0x01 });
+    }
+
+    // A tag must be followed by a data item. A break stop code is not one (RFC 8949, appendix F.1).
+
+    @Test
+    public void shouldThrowOnTagFollowedByBreak() {
+        try {
+            CborDecoder.decode(new byte[] { (byte) 0xc1, (byte) 0xff });
+            fail("Should have failed with a CborException");
+        } catch (CborException e) {
+            // Expected.
+        }
+        // The decoder returns the shared Special.BREAK, so the tag must not end up on it.
+        assertFalse(Special.BREAK.hasTag());
+        assertArrayEquals(new byte[] { (byte) 0x9f, 0x01, (byte) 0xff },
+            CborEncoder.encodeToBytes(new CborBuilder().startArray().add(1).end().build()));
     }
 }

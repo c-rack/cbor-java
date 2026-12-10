@@ -22,6 +22,7 @@ import co.nstant.in.cbor.model.LanguageTaggedString;
 import co.nstant.in.cbor.model.MajorType;
 import co.nstant.in.cbor.model.Number;
 import co.nstant.in.cbor.model.RationalNumber;
+import co.nstant.in.cbor.model.Special;
 import co.nstant.in.cbor.model.Tag;
 import co.nstant.in.cbor.model.UnicodeString;
 
@@ -145,6 +146,8 @@ public class CborDecoder {
             DataItem next = decodeNext();
             if (next == null) {
                 throw new CborException("Unexpected end of stream: tag without following data item.");
+            } else if (Special.BREAK.equals(next)) {
+                throw new CborException("Unexpected break: tag without following data item.");
             } else {
                 if (autoDecodeRationalNumbers && tag.getValue() == 30) {
                     return decodeRationalNumber(next);
