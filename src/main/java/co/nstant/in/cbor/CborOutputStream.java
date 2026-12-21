@@ -135,6 +135,12 @@ class CborOutputStream extends OutputStream {
         for (DataItem dataItem : dataItems) {
             writeDataItem(dataItem);
         }
+        // A decoded indefinite-length array has no BREAK item, but ArrayBuilder.end() adds one.
+        // Like in writeMap, an empty chunked array is only the start: its items and the BREAK
+        // follow as separate data items.
+        if (array.isChunked() && !dataItems.isEmpty() && !Special.BREAK.equals(array.peekLast())) {
+            writeSpecial(SimpleValue.BREAK);
+        }
     }
 
     private void writeMap(Map map) throws IOException {
