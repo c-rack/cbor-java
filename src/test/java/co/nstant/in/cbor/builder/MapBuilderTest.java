@@ -1,6 +1,7 @@
 package co.nstant.in.cbor.builder;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import co.nstant.in.cbor.CborBuilder;
 import co.nstant.in.cbor.model.ByteString;
 import co.nstant.in.cbor.model.DataItem;
 import co.nstant.in.cbor.model.Map;
+import co.nstant.in.cbor.model.Tag;
 import co.nstant.in.cbor.model.UnicodeString;
 import co.nstant.in.cbor.model.UnsignedInteger;
 
@@ -79,6 +81,19 @@ public class MapBuilderTest {
         assertTrue(rootMap.get(keys[0]) instanceof Map);
         assertTrue(rootMap.get(keys[1]) instanceof Map);
         assertTrue(rootMap.get(keys[2]) instanceof Map);
+    }
+
+    @Test
+    public void shouldTagByteStringWithStringKey() {
+        List<DataItem> dataItems = new CborBuilder()
+                .addMap()
+                    .put("a", 1)
+                    .put("b", new byte[] { 0x01 }).tagged(2)
+                .end()
+                .build();
+        Map map = (Map) dataItems.get(0);
+        assertFalse(map.get(new UnicodeString("a")).hasTag());
+        assertEquals(new Tag(2), map.get(new UnicodeString("b")).getTag());
     }
 
 }

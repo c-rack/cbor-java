@@ -71,7 +71,7 @@ public class MapBuilder<T extends AbstractBuilder<?>> extends AbstractBuilder<T>
     }
 
     public MapBuilder<T> put(String key, byte[] value) {
-        map.put(convert(key), convert(value));
+        put(convert(key), convert(value));
         return this;
     }
 
