@@ -25,6 +25,18 @@ public class DoublePrecisionFloatTest {
     }
 
     @Test
+    public void testNaNEquality() {
+        DoublePrecisionFloat nan = new DoublePrecisionFloat(Double.NaN);
+        assertEquals(nan, nan);
+        assertEquals(nan, new DoublePrecisionFloat(Double.NaN));
+    }
+
+    @Test
+    public void testSignedZerosAreDistinct() {
+        assertFalse(new DoublePrecisionFloat(0.0).equals(new DoublePrecisionFloat(-0.0)));
+    }
+
+    @Test
     public void testHashcode() {
         Special superClass = new Special(SpecialType.IEEE_754_DOUBLE_PRECISION_FLOAT);
         double value = 1.234;

@@ -21,6 +21,18 @@ public class AbstractFloatTest {
     }
 
     @Test
+    public void testNaNEquality() {
+        SinglePrecisionFloat nan = new SinglePrecisionFloat(Float.NaN);
+        assertEquals(nan, nan);
+        assertEquals(nan, new SinglePrecisionFloat(Float.NaN));
+    }
+
+    @Test
+    public void testSignedZerosAreDistinct() {
+        assertFalse(new SinglePrecisionFloat(0.0f).equals(new SinglePrecisionFloat(-0.0f)));
+    }
+
+    @Test
     public void testHashcode() {
         Special superClass = new Special(SpecialType.IEEE_754_SINGLE_PRECISION_FLOAT);
         AbstractFloat f = new AbstractFloat(SpecialType.IEEE_754_SINGLE_PRECISION_FLOAT, 0.0f);
