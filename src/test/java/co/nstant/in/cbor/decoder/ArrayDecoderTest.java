@@ -4,6 +4,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.util.List;
 
 import org.junit.Test;
@@ -66,6 +67,34 @@ public class ArrayDecoderTest {
             { (byte) 0xbf, 0x61, 0x61, 0x01, 0x61, 0x62, (byte) 0x9f, 0x02, 0x03, (byte) 0xff, (byte) 0xff } };
         for (byte[] input : inputs) {
             assertArrayEquals(input, CborEncoder.encodeToBytes(CborDecoder.decode(input)));
+        }
+    }
+
+    // A break only ends an indefinite-length item, it is not an array element (RFC 8949, appendix F.1).
+
+    @Test(expected = CborException.class)
+    public void shouldThrowOnBreakInDefiniteLengthArray() throws CborException {
+        CborDecoder.decode(new byte[] { (byte) 0x82, 0x01, (byte) 0xff });
+    }
+
+    @Test
+    public void shouldKeepBreakOfStreamedItemInDefiniteLengthArray() throws CborException {
+        // An empty indefinite-length item, then 2. Without auto decoding, the break is a separate item.
+        byte[][] inputs = new byte[][] {
+            { (byte) 0x82, (byte) 0x9f, (byte) 0xff, 0x02 },
+            { (byte) 0x82, (byte) 0xbf, (byte) 0xff, 0x02 },
+            { (byte) 0x82, 0x5f, (byte) 0xff, 0x02 },
+            { (byte) 0x82, 0x7f, (byte) 0xff, 0x02 } };
+        for (int i = 0; i < inputs.length; i++) {
+            CborDecoder decoder = new CborDecoder(new ByteArrayInputStream(inputs[i]));
+            decoder.setAutoDecodeInfinitiveArrays(i != 0);
+            decoder.setAutoDecodeInfinitiveMaps(i != 1);
+            decoder.setAutoDecodeInfinitiveByteStrings(i != 2);
+            decoder.setAutoDecodeInfinitiveUnicodeStrings(i != 3);
+            List<DataItem> decoded = decoder.decode();
+            assertEquals(2, decoded.size());
+            assertEquals(Special.BREAK, ((Array) decoded.get(0)).getDataItems().get(1));
+            assertEquals(new UnsignedInteger(2), decoded.get(1));
         }
     }
 }

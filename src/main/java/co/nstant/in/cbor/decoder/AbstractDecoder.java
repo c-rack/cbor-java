@@ -8,6 +8,8 @@ import java.math.BigInteger;
 import co.nstant.in.cbor.CborDecoder;
 import co.nstant.in.cbor.CborException;
 import co.nstant.in.cbor.model.AdditionalInformation;
+import co.nstant.in.cbor.model.DataItem;
+import co.nstant.in.cbor.model.Special;
 
 public abstract class AbstractDecoder<T> {
 
@@ -84,6 +86,30 @@ public abstract class AbstractDecoder<T> {
             }
         }
         return bytes.toByteArray();
+    }
+
+    /**
+     * Decodes an array element, map key or map value. A break is not a data item,
+     * so it cannot stand in for one.
+     */
+    DataItem decodeElement() throws CborException {
+        DataItem dataItem = decoder.decodeNext();
+        if (dataItem == null) {
+            throw new CborException("Unexpected end of stream");
+        }
+        if (Special.BREAK.equals(dataItem) && !mayContainStreamedItems()) {
+            throw new CborException("Unexpected break: data item expected");
+        }
+        return dataItem;
+    }
+
+    /**
+     * With auto decoding turned off, only the start of an indefinite-length item is
+     * decoded. Its chunks or items and its break then follow as separate data items.
+     */
+    private boolean mayContainStreamedItems() {
+        return !(decoder.isAutoDecodeInfinitiveArrays() && decoder.isAutoDecodeInfinitiveMaps()
+            && decoder.isAutoDecodeInfinitiveByteStrings() && decoder.isAutoDecodeInfinitiveUnicodeStrings());
     }
 
     protected long getLength(int initialByte) throws CborException {
