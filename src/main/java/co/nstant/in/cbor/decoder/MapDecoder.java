@@ -33,10 +33,10 @@ public class MapDecoder extends AbstractDecoder<Map> {
                 if (Special.BREAK.equals(key)) {
                     break;
                 }
-                DataItem value = decoder.decodeNext();
-                if (key == null || value == null) {
+                if (key == null) {
                     throw new CborException("Unexpected end of stream");
                 }
+                DataItem value = decodeElement();
                 if (decoder.isRejectDuplicateKeys() && map.get(key) != null) {
                     throw new CborException("Duplicate key found in map");
                 }
@@ -49,11 +49,8 @@ public class MapDecoder extends AbstractDecoder<Map> {
     private Map decodeFixedLength(long length) throws CborException {
         Map map = new Map(getPreallocationSize(length));
         for (long i = 0; i < length; i++) {
-            DataItem key = decoder.decodeNext();
-            DataItem value = decoder.decodeNext();
-            if (key == null || value == null) {
-                throw new CborException("Unexpected end of stream");
-            }
+            DataItem key = decodeElement();
+            DataItem value = decodeElement();
             if (decoder.isRejectDuplicateKeys() && map.get(key) != null) {
                 throw new CborException("Duplicate key found in map");
             }

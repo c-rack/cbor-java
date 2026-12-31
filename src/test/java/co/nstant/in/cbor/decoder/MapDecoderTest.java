@@ -58,4 +58,21 @@ public class MapDecoderTest {
         decoder.setRejectDuplicateKeys(true);
         decoder.decode();
     }
+
+    // A break only ends an indefinite-length item, it is not a map key or value (RFC 8949, appendix F.1).
+
+    @Test(expected = CborException.class)
+    public void shouldThrowOnBreakAsKeyInDefiniteLengthMap() throws CborException {
+        CborDecoder.decode(new byte[] { (byte) 0xa1, (byte) 0xff, 0x01 });
+    }
+
+    @Test(expected = CborException.class)
+    public void shouldThrowOnBreakAsValueInDefiniteLengthMap() throws CborException {
+        CborDecoder.decode(new byte[] { (byte) 0xa1, 0x01, (byte) 0xff });
+    }
+
+    @Test(expected = CborException.class)
+    public void shouldThrowOnBreakAsValueInIndefiniteLengthMap() throws CborException {
+        CborDecoder.decode(new byte[] { (byte) 0xbf, 0x01, (byte) 0xff, (byte) 0xff });
+    }
 }
